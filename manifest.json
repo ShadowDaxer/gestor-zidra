@@ -1,10 +1,26 @@
 {
   "name": "Gestor Zidra PokeMMO",
   "short_name": "Zidra",
+  "description": "Gestor de bayas Zidra para PokeMMO: metas de semillas, temporizadores de riego de 8h y calculadora de ganancias.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0b1120",
   "theme_color": "#0f172a",
   "orientation": "portrait",
-  "lang": "es"
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
