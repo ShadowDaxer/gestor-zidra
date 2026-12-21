@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Zidra PokeMMO" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Gestor Zidra PokeMMO</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #1c2842;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --border: #263554;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 76px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 1.05rem; margin: 0; letter-spacing: 0.2px; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    main { padding: 14px; flex: 1; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .progress-wrap {
+      background: #0b1222;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 8px 0 10px;
+      border: 1px solid var(--border);
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      flex: 1;
+      min-width: 58px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.97); }
+    button.primary { background: #0284c7; border-color: #38bdf8; }
+    button.success { background: #15803d; border-color: #22c55e; }
+    button.danger { background: #991b1b; border-color: #ef4444; }
+    .big-num { font-size: 1.5rem; font-weight: 800; }
+    .timer-display {
+      font-size: 1.7rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+      margin: 6px 0;
+    }
+    .alert-dry { color: var(--red); }
+    .alert-warn { color: var(--amber); }
+    .alert-ok { color: var(--green); }
+    .schedule-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .schedule-item:last-child { border-bottom: none; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; }
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1222;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: rgba(15, 23, 42, 0.97);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    nav button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    nav button.active { color: var(--accent); }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat-box {
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Gestor Zidra PokeMMO</h1>
+        <div class="muted" id="workStatus">Horario: Lun–Vie 9:00–17:00</div>
+      </div>
+      <span class="badge" id="clockBadge">--:--</span>
+    </header>
+
+    <main>
+      <section id="tab-metas" class="tab active">
+        <div class="card">
+          <div class="card-title">
+            <span>Semillas Simples</span>
+            <span class="muted"><span id="simpleCount">0</span> / 468</span>
+          </div>
+          <div class="big-num"><span id="simplePct">0</span>%</div>
+          <div class="progress-wrap"><div class="progress-bar" id="simpleBar"></div></div>
+          <div class="row">
+            <button onclick="addSeed('simple', 10)">+10</button>
+            <button onclick="addSeed('simple', 50)">+50</button>
+            <button class="primary" onclick="addSeed('simple', 156)">+156</button>
+            <button onclick="addSeed('simple', -10)">-10</button>
+            <button class="danger" onclick="resetSeed('simple')">0</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Semillas Muy</span>
+            <span class="muted"><span id="muyCount">0</span> / 156</span>
+          </div>
+          <div class="big-num"><span id="muyPct">0</span>%</div>
+          <div class="progress-wrap"><div class="progress-bar" id="muyBar"></div></div>
+          <div class="row">
+            <button onclick="addSeed('muy', 10)">+10</button>
+            <button onclick="addSeed('muy', 50)">+50</button>
+            <button class="primary" onclick="addSeed('muy', 156)">+156</button>
+            <button onclick="addSeed('muy', -10)">-10</button>
+            <button class="danger" onclick="resetSeed('muy')">0</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Parcelas listas para plantar</div>
+          <div class="muted">Cada parcela de Baya Zidra usa 3 Simples + 1 Muy (468 / 156 = 156 parcelas).</div>
+          <div class="big-num" style="margin-top:6px; color:#38bdf8;" id="readyPlots">0 / 156</div>
+        </div>
+      </section>
+
+      <section id="tab-reloj" class="tab">
+        <div class="card">
+          <div class="card-title">
+            <span>Baya Zidra (Principal · 44h)</span>
+            <span class="badge">Riego 8h</span>
+          </div>
+          <div class="muted">Cosecha en:</div>
+          <div class="timer-display" id="zidraHarvest">--:--:--</div>
+          <div class="muted">Seca en: <strong id="zidraWater" class="alert-ok">--:--:--</strong></div>
+          <div class="row" style="margin-top:10px;">
+            <button class="primary" onclick="startCrop('zidra')">Plantar</button>
+            <button class="success" onclick="waterCrop('zidra')">Regar (8h)</button>
+            <button class="danger" onclick="clearCrop('zidra')">Limpiar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Baya Secundaria (16h)</span>
+            <span class="badge">Riego 8h</span>
+          </div>
+          <div class="muted">Cosecha en:</div>
+          <div class="timer-display" id="secHarvest">--:--:--</div>
+          <div class="muted">Seca en: <strong id="secWater" class="alert-ok">--:--:--</strong></div>
+          <div class="row" style="margin-top:10px;">
+            <button class="primary" onclick="startCrop('sec')">Plantar</button>
+            <button class="success" onclick="waterCrop('sec')">Regar (8h)</button>
+            <button class="danger" onclick="clearCrop('sec')">Limpiar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Rutina Lun–Vie (15 min máx.)</div>
+          <div class="schedule-item"><strong>07:30 a.m.</strong><span class="muted">Riego antes de trabajar</span></div>
+          <div class="schedule-item"><strong>12:00 p.m.</strong><span class="muted">Riego / cosecha en almuerzo</span></div>
+          <div class="schedule-item"><strong>06:00–07:00 p.m.</strong><span class="muted">Cosechar, plantar y regar</span></div>
+          <div class="schedule-item"><strong>10:30 p.m.</strong><span class="muted">Último riego antes de dormir</span></div>
+        </div>
+      </section>
+
+      <section id="tab-calc" class="tab">
+        <div class="card">
+          <div class="card-title">Calculadora de Ganancia (Zidra)</div>
+          <label for="calcPlots">Parcelas</label>
+          <input type="number" id="calcPlots" value="156" min="1" oninput="calcProfit()" />
+          <label for="calcYield">Bayas promedio por parcela</label>
+          <input type="number" id="calcYield" value="6" min="1" step="0.5" oninput="calcProfit()" />
+          <label for="calcPrice">Precio por baya ($)</label>
+          <input type="number" id="calcPrice" value="1400" min="0" oninput="calcProfit()" />
+          <label for="calcExtractor">Costo de extractor por semilla ($)</label>
+          <input type="number" id="calcExtractor" value="350" min="0" oninput="calcProfit()" />
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="muted">Bayas totales</div>
+              <div class="big-num" style="font-size:1.2rem;" id="outBerries">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="muted">Ingreso bruto</div>
+              <div class="big-num" style="font-size:1.2rem;" id="outGross">$0</div>
+            </div>
+            <div class="stat-box">
+              <div class="muted">Costo semillas</div>
+              <div class="big-num" style="font-size:1.2rem; color:#f59e0b;" id="outCost">$0</div>
+            </div>
+            <div class="stat-box">
+              <div class="muted">Ganancia neta</div>
+              <div class="big-num" style="font-size:1.2rem; color:#22c55e;" id="outNet">$0</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav>
+      <button class="active" onclick="showTab('metas', this)"><span>🌱</span><span>Metas</span></button>
+      <button onclick="showTab('reloj', this)"><span>⏱️</span><span>Reloj</span></button>
+      <button onclick="showTab('calc', this)"><span>💰</span><span>Calc</span></button>
+    </nav>
+  </div>
+
+  <script>
+    const GOAL_SIMPLE = 468;
+    const GOAL_MUY = 156;
+    const STORE_KEY = 'zidra_pokemmo_v1';
+
+    let state = JSON.parse(localStorage.getItem(STORE_KEY)) || {
+      simple: 0,
+      muy: 0,
+      zidra: { harvestAt: null, waterAt: null },
+      sec: { harvestAt: null, waterAt: null }
+    };
+
+    function save() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function showTab(name, btn) {
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function addSeed(type, delta) {
+      state[type] = Math.max(0, state[type] + delta);
+      save();
+      renderSeeds();
+    }
+
+    function resetSeed(type) {
+      state[type] = 0;
+      save();
+      renderSeeds();
+    }
+
+    function renderSeeds() {
+      const sPct = Math.min(100, Math.round((state.simple / GOAL_SIMPLE) * 100));
+      const mPct = Math.min(100, Math.round((state.muy / GOAL_MUY) * 100));
+      document.getElementById('simpleCount').textContent = state.simple;
+      document.getElementById('simplePct').textContent = sPct;
+      document.getElementById('simpleBar').style.width = sPct + '%';
+
+      document.getElementById('muyCount').textContent = state.muy;
+      document.getElementById('muyPct').textContent = mPct;
+      document.getElementById('muyBar').style.width = mPct + '%';
+
+      const ready = Math.min(Math.floor(state.simple / 3), state.muy);
+      document.getElementById('readyPlots').textContent = `${ready} / 156`;
+    }
+
+    function startCrop(kind) {
+      const now = Date.now();
+      const hours = kind === 'zidra' ? 44 : 16;
+      state[kind] = {
+        harvestAt: now + hours * 3600 * 1000,
+        waterAt: now + 8 * 3600 * 1000
+      };
+      save();
+      renderTimers();
+    }
+
+    function waterCrop(kind) {
+      const now = Date.now();
+      if (!state[kind].harvestAt) return;
+      state[kind].waterAt = now + 8 * 3600 * 1000;
+      save();
+      renderTimers();
+    }
+
+    function clearCrop(kind) {
+      state[kind] = { harvestAt: null, waterAt: null };
+      save();
+      renderTimers();
+    }
+
+    function fmtMs(ms) {
+      if (ms <= 0) return '00:00:00';
+      const totalSec = Math.floor(ms / 1000);
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function renderTimers() {
+      const now = Date.now();
+      ['zidra', 'sec'].forEach(kind => {
+        const hEl = document.getElementById(kind + 'Harvest');
+        const wEl = document.getElementById(kind + 'Water');
+        const c = state[kind];
+        if (!c || !c.harvestAt) {
+          hEl.textContent = '--:--:--';
+          wEl.textContent = '--:--:--';
+          wEl.className = 'muted';
+          return;
+        }
+        const hLeft = c.harvestAt - now;
+        const wLeft = c.waterAt - now;
+        hEl.textContent = hLeft > 0 ? fmtMs(hLeft) : '¡LISTA!';
+        if (wLeft <= 0) {
+          wEl.textContent = '¡SECA!';
+          wEl.className = 'alert-dry';
+        } else if (wLeft < 2 * 3600 * 1000) {
+          wEl.textContent = fmtMs(wLeft);
+          wEl.className = 'alert-warn';
+        } else {
+          wEl.textContent = fmtMs(wLeft);
+          wEl.className = 'alert-ok';
+        }
+      });
+
+      const d = new Date();
+      document.getElementById('clockBadge').textContent =
+        d.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+      const day = d.getDay();
+      const hour = d.getHours();
+      const inWork = day >= 1 && day <= 5 && hour >= 9 && hour < 17;
+      document.getElementById('workStatus').textContent = inWork
+        ? (hour === 12 ? 'Almuerzo (12:00 p.m.) · buen momento' : 'En horario laboral (9 a.m.–5 p.m.)')
+        : 'Fuera de horario laboral';
+    }
+
+    function calcProfit() {
+      const plots = Number(document.getElementById('calcPlots').value) || 0;
+      const yld = Number(document.getElementById('calcYield').value) || 0;
+      const price = Number(document.getElementById('calcPrice').value) || 0;
+      const ext = Number(document.getElementById('calcExtractor').value) || 0;
+
+      const totalBerries = Math.round(plots * yld);
+      const gross = totalBerries * price;
+      const cost = plots * 4 * ext;
+      const net = gross - cost;
+
+      document.getElementById('outBerries').textContent = totalBerries.toLocaleString('es-PE');
+      document.getElementById('outGross').textContent = '$' + gross.toLocaleString('es-PE');
+      document.getElementById('outCost').textContent = '$' + cost.toLocaleString('es-PE');
+      document.getElementById('outNet').textContent = '$' + net.toLocaleString('es-PE');
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+    }
+
+    renderSeeds();
+    renderTimers();
+    calcProfit();
+    setInterval(renderTimers, 1000);
+  </script>
+</body>
+</html>
